@@ -13,6 +13,14 @@
     "./providers/gemini": {
       "types": "./dist/providers/gemini.d.ts",
       "import": "./dist/providers/gemini.js"
+    },
+    "./providers/anthropic": {
+      "types": "./dist/providers/anthropic.d.ts",
+      "import": "./dist/providers/anthropic.js"
+    },
+    "./providers/openai": {
+      "types": "./dist/providers/openai.d.ts",
+      "import": "./dist/providers/openai.js"
     }
   },
   "bin": {
@@ -29,8 +37,10 @@
     "node": ">=20"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.87.0",
     "@google/generative-ai": "^0.24.1",
     "better-sqlite3": "^12.8.0",
+    "openai": "^6.34.0",
     "zod": "^3.25.76",
     "zod-to-json-schema": "^3.25.2"
   },
