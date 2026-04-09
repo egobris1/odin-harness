@@ -65,6 +65,10 @@ export class ToolExecutor {
     }
   }
 
+  getToolDefs() {
+    return this.registry.getToolDefs()
+  }
+
   async executeParallel(
     calls: Array<{ name: string; args: Record<string, unknown> }>,
   ): Promise<unknown[]> {
