@@ -157,12 +157,25 @@ function toGeminiMessages(messages: Message[]): { systemInstruction?: string; co
   return { systemInstruction, contents }
 }
 
+function stripUnsupportedKeys(obj: any): any {
+  if (Array.isArray(obj)) return obj.map(stripUnsupportedKeys)
+  if (obj !== null && typeof obj === 'object') {
+    const result: Record<string, any> = {}
+    for (const [key, value] of Object.entries(obj)) {
+      if (key === 'additionalProperties' || key === '$schema') continue
+      result[key] = stripUnsupportedKeys(value)
+    }
+    return result
+  }
+  return obj
+}
+
 function toFunctionDeclaration(tool: ToolDef): FunctionDeclaration {
-  const { $schema, additionalProperties, ...schemaProps } = tool.parameters as any
+  const cleaned = stripUnsupportedKeys(tool.parameters)
   return {
     name: tool.name,
     description: tool.description,
-    parameters: schemaProps as any,
+    parameters: cleaned as any,
   }
 }
 
