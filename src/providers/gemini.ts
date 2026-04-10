@@ -85,8 +85,14 @@ export class GeminiProvider implements LLMProvider {
   }
 
   async countTokens(messages: Message[]): Promise<number> {
+    if (messages.length === 0) return 0
     const model = this.client.getGenerativeModel({ model: this.modelName })
-    const { contents } = toGeminiMessages(messages)
+    const { systemInstruction, contents } = toGeminiMessages(messages)
+    // If all messages are system messages, contents will be empty — estimate from text length
+    if (contents.length === 0) {
+      const text = messages.map(m => typeof m.content === 'string' ? m.content : JSON.stringify(m.content)).join('\n')
+      return Math.ceil(text.length / 4)
+    }
     const result = await model.countTokens({ contents })
     return result.totalTokens
   }

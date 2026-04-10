@@ -46,6 +46,14 @@ export class MemoryManager {
     return { shortTerm, longTerm }
   }
 
+  async searchLongTerm(scope: string, query: string, topK: number = 5): Promise<MemoryItem[]> {
+    return this.longTermMemory.search(scope, query, topK)
+  }
+
+  async deleteLongTerm(scope: string, id: string): Promise<void> {
+    await this.longTermMemory.delete(scope, id)
+  }
+
   async clearScope(scope: string): Promise<void> {
     await this.longTermMemory.clear(scope)
   }

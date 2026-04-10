@@ -1,5 +1,5 @@
 import type { Agent } from './agent.js'
-import type { AgentConfig, SessionOptions } from './types.js'
+import type { AgentConfig, SessionOptions, Message } from './types.js'
 import type { ToolRegistry } from '../tools/registry.js'
 import type { MemoryManager } from '../memory/manager.js'
 import type { MemoryItem } from '../memory/types.js'
@@ -93,6 +93,18 @@ export class Session {
         (l) => !(l.type === type && l.listener === listener)
       )
     }
+  }
+
+  getMessages(): Message[] {
+    return this.memoryManager.getShortTerm(this.sessionId)
+  }
+
+  async searchMemory(query: string, topK: number = 5): Promise<MemoryItem[]> {
+    return this.memoryManager.searchLongTerm(this.scope, query, topK)
+  }
+
+  async deleteMemory(id: string): Promise<void> {
+    await this.memoryManager.deleteLongTerm(this.scope, id)
   }
 
   async storeMemory(item: MemoryItem): Promise<void> {

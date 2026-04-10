@@ -39,12 +39,14 @@ export class ContextAssembler {
 
     // Build context provider blocks
     let contextBlocks = ''
+    let remainingProviderBudget = budget.contextProviderBudget
     for (const provider of contextProviders) {
       const result = await provider.handler(input.input, input.scope)
       const block = `\n\n## ${result.label}\n${result.content}`
       const blockTokens = await countTokens([{ role: 'system', content: block }])
-      if (contextBlocks.length === 0 || blockTokens <= budget.contextProviderBudget) {
+      if (blockTokens <= remainingProviderBudget) {
         contextBlocks += block
+        remainingProviderBudget -= blockTokens
         breakdown[`context:${provider.name}`] = blockTokens
       }
     }

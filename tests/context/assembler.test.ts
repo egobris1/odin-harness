@@ -63,4 +63,39 @@ describe('ContextAssembler', () => {
     expect(result.tokenCount).toBeGreaterThan(0)
     expect(result.breakdown).toBeDefined()
   })
+
+  it('context provider budget is tracked cumulatively, not per-provider', async () => {
+    // Each provider yields ~100 tokens. Budget is 150 — only the first should be included.
+    const providerContent = 'x'.repeat(100)
+    const assembler = new ContextAssembler({
+      systemPrompt: 'sys',
+      contextProviders: [
+        { name: 'p1', handler: async () => ({ label: 'P1', content: providerContent }) },
+        { name: 'p2', handler: async () => ({ label: 'P2', content: providerContent }) },
+      ],
+      countTokens: async (msgs) => msgs.reduce((n, m) => n + String(m.content).length, 0),
+      budget: {
+        totalTokens: 50000,
+        reservedResponseTokens: 100,
+        contextProviderBudget: 150,
+        memoryBudget: 1000,
+      },
+    })
+
+    const result = await assembler.assemble({
+      input: 'test',
+      scope: 's',
+      shortTermMessages: [],
+      longTermMemories: [],
+    })
+
+    const systemContent = String(result.messages[0].content)
+    // First provider should be included
+    expect(systemContent).toContain('P1')
+    // Second provider must NOT be included — its tokens would exceed remaining budget
+    expect(systemContent).not.toContain('P2')
+    // Breakdown should only track p1
+    expect(result.breakdown['context:p1']).toBeDefined()
+    expect(result.breakdown['context:p2']).toBeUndefined()
+  })
 })

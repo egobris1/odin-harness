@@ -21,3 +21,8 @@ export type { AgentEvent, BaseEvent } from './events/types.js'
 
 // Providers (note: GeminiProvider exported from subpath, not here)
 export type { LLMProvider, StreamChunk } from './providers/types.js'
+export { AnthropicProvider } from './providers/anthropic.js'
+export { OpenAIProvider } from './providers/openai.js'
+
+// Memory utilities
+export { Summarizer } from './memory/summarizer.js'
